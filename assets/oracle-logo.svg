@@ -1,0 +1,14 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Authority Risk Oracle: a keyhole inside an open ring">
+<title>Authority Risk Oracle</title>
+<defs>
+<linearGradient id="a" gradientUnits="userSpaceOnUse" x1="202" y1="116" x2="256" y2="406"><stop offset="0" stop-color="#FF5A78"/><stop offset="1" stop-color="#3BDFFF"/></linearGradient>
+<linearGradient id="b" gradientUnits="userSpaceOnUse" x1="256" y1="406" x2="106" y2="251"><stop offset="0" stop-color="#3BDFFF"/><stop offset="1" stop-color="#30E8C8"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="#05070B"/>
+<path d="M202.2 116.0 A150 150 0 1 1 256 406" fill="none" stroke="url(#a)" stroke-width="38"/>
+<circle cx="202.2" cy="116" r="19" fill="#FF5A78"/>
+<path d="M256 406 A150 150 0 0 1 106.1 250.8" fill="none" stroke="url(#b)" stroke-width="38"/>
+<circle cx="106.1" cy="250.8" r="19" fill="#30E8C8"/>
+<circle fill="#EAF2FF" cx="256" cy="225" r="45"/>
+<path fill="#EAF2FF" d="M236 262 L276 262 L298 358 L214 358 Z"/>
+</svg>
