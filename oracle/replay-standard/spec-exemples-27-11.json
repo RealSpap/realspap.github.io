@@ -1,0 +1,131 @@
+{
+  "standard": "replay-standard/0.1",
+  "records": [
+    {
+      "id": "T1-true",
+      "claim": "On Ethereum Sepolia, the staleness window of the oracle is 777600 seconds (9 days).",
+      "network": {
+        "name": "Ethereum Sepolia",
+        "chainId": 11155111
+      },
+      "point": {
+        "kind": "block",
+        "number": 12134347,
+        "read_at_utc": "2026-11-14T16:42Z"
+      },
+      "replay": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xB6F8474ccC71AF477c31c2DF663B3942ddfbf906",
+            "data": "0x87cf4696"
+          },
+          "BLOCK"
+        ],
+        "select": [],
+        "at": "point",
+        "nodes": [
+          "https://ethereum-sepolia-rpc.publicnode.com",
+          "https://sepolia.gateway.tenderly.co"
+        ]
+      },
+      "expires": {
+        "valid_until": "2027-11-25T00:00Z"
+      },
+      "state": {
+        "read": true
+      },
+      "expected": {
+        "value": "0x00000000000000000000000000000000000000000000000000000000000bdd80"
+      },
+      "raw": {
+        "responses": {
+          "https://ethereum-sepolia-rpc.publicnode.com": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x00000000000000000000000000000000000000000000000000000000000bdd80\"}",
+          "https://sepolia.gateway.tenderly.co": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x00000000000000000000000000000000000000000000000000000000000bdd80\"}"
+        },
+        "sha256": "7afcce9605681b2c8468af3abdf7230d0fbd75f161325915008e77bd6fde64e7"
+      }
+    },
+    {
+      "id": "F1-planted-false",
+      "claim": "PLANTED FALSE: the staleness window is said to be 777601 seconds.",
+      "network": {
+        "name": "Ethereum Sepolia",
+        "chainId": 11155111
+      },
+      "point": {
+        "kind": "block",
+        "number": 12134347,
+        "read_at_utc": "2026-11-14T16:42Z"
+      },
+      "replay": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xB6F8474ccC71AF477c31c2DF663B3942ddfbf906",
+            "data": "0x87cf4696"
+          },
+          "BLOCK"
+        ],
+        "select": [],
+        "at": "point",
+        "nodes": [
+          "https://ethereum-sepolia-rpc.publicnode.com",
+          "https://sepolia.gateway.tenderly.co"
+        ]
+      },
+      "expires": {
+        "valid_until": "2027-11-25T00:00Z"
+      },
+      "state": {
+        "read": true
+      },
+      "expected": {
+        "value": "0x00000000000000000000000000000000000000000000000000000000000bdd81"
+      },
+      "raw": {
+        "responses": {
+          "https://ethereum-sepolia-rpc.publicnode.com": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x00000000000000000000000000000000000000000000000000000000000bdd80\"}",
+          "https://sepolia.gateway.tenderly.co": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x00000000000000000000000000000000000000000000000000000000000bdd80\"}"
+        },
+        "sha256": "7afcce9605681b2c8468af3abdf7230d0fbd75f161325915008e77bd6fde64e7"
+      }
+    },
+    {
+      "id": "U1-unread",
+      "claim": "The author never read this value.",
+      "network": {
+        "name": "Ethereum Sepolia",
+        "chainId": 11155111
+      },
+      "point": {
+        "kind": "block",
+        "number": 12134347,
+        "read_at_utc": "2026-11-14T16:42Z"
+      },
+      "replay": {
+        "method": "eth_call",
+        "params": [
+          {
+            "to": "0xB6F8474ccC71AF477c31c2DF663B3942ddfbf906",
+            "data": "0x87cf4696"
+          },
+          "BLOCK"
+        ],
+        "select": [],
+        "at": "point",
+        "nodes": [
+          "https://ethereum-sepolia-rpc.publicnode.com",
+          "https://sepolia.gateway.tenderly.co"
+        ]
+      },
+      "expires": {
+        "valid_until": "2027-11-25T00:00Z"
+      },
+      "state": {
+        "read": false,
+        "cause": "the node refused the read before the record was written"
+      }
+    }
+  ]
+}

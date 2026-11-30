@@ -1,0 +1,980 @@
+<!doctype html>
+<!--
+  Replay a claim. Draft v0.1, built 27 November 2026.
+
+  To the extent possible under law, the author has dedicated all copyright and related rights
+  in this file to the public domain worldwide (CC0 1.0): https://creativecommons.org/publicdomain/zero/1.0/
+  Copy it, change it, host it anywhere. No attribution needed.
+
+  One file, no library, nothing loaded from elsewhere: save this page and it works from your disk.
+  It reads the format "replay-standard/0.1". The reference checker (python, standard library only) replays the same records; for a record that names nodes outside its built-in list, such as the mainnet claim, run it with --trust-record-nodes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https: http://localhost:* http://127.0.0.1:*; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Replay a claim</title>
+<style>
+:root{--bg:#fbfbf9;--fg:#1c1c1a;--mut:#5b5b55;--card:#fff;--line:#d8d8d0;--acc:#0b57d0;--ok:#116329;--okbg:#e6f4ea;--diff:#8a1c1c;--diffbg:#fdeaea;--unr:#7a4d00;--unrbg:#fff3d6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141413;--fg:#ececE6;--mut:#a3a39b;--card:#1d1d1b;--line:#3a3a36;--acc:#8ab4f8;--ok:#7ddc96;--okbg:#14301c;--diff:#ff9d9d;--diffbg:#3a1a1a;--unr:#ffd27a;--unrbg:#3a2d10}}
+:root[data-theme="dark"]{--bg:#141413;--fg:#ececE6;--mut:#a3a39b;--card:#1d1d1b;--line:#3a3a36;--acc:#8ab4f8;--ok:#7ddc96;--okbg:#14301c;--diff:#ff9d9d;--diffbg:#3a1a1a;--unr:#ffd27a;--unrbg:#3a2d10}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:46rem;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:1.7rem;line-height:1.2;margin:0 0 .5rem}
+h2{font-size:1.25rem;margin:2.2rem 0 .5rem}
+h3{font-size:1.05rem;margin:1.4rem 0 .4rem}
+p{margin:.5rem 0}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere;word-break:break-all}
+.lead{font-size:1.08rem}
+.note{color:var(--mut);font-size:.92rem}
+.note.inline{display:inline;margin-left:.4rem}
+.legend{list-style:none;padding:0;margin:.8rem 0}
+.legend li{margin:.3rem 0;padding:.4rem .7rem;border-radius:6px}
+.l-ok{background:var(--okbg)}.l-diff{background:var(--diffbg)}.l-unr{background:var(--unrbg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 14px 12px;margin:.8rem 0}
+.meta{margin:0 0 .3rem;font-size:.85rem;color:var(--mut)}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:.8rem;color:var(--fg)}
+.tag-notpublished{border-style:dashed}
+.claim{font-weight:600;margin:.2rem 0 .6rem;overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:.4rem 0;font-size:.92rem}
+.facts dt{color:var(--mut)}.facts dd{margin:0;min-width:0;overflow-wrap:anywhere}
+@media (max-width:30rem){.facts{grid-template-columns:1fr}.facts dt{margin-top:.4rem}}
+.actions{margin-top:.6rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+@media (prefers-color-scheme:dark){button.primary{color:#101010}}
+button:disabled{opacity:.6;cursor:progress}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+label{display:block;font-weight:600;margin:.9rem 0 .2rem}
+input[type=text],textarea,select{width:100%;font:inherit;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+textarea{font:.88rem ui-monospace,SFMono-Regular,Menlo,monospace}
+.hint{font-weight:400;color:var(--mut);font-size:.88rem;display:block}
+.verdict{margin:.7rem 0 .3rem;padding:8px 10px;border-radius:8px;overflow-wrap:anywhere}
+.verdict .sym{display:inline-block;width:1.4em;font-weight:700}
+.v-ok{background:var(--okbg);color:var(--ok)}.v-diff{background:var(--diffbg);color:var(--diff)}.v-unread{background:var(--unrbg);color:var(--unr)}
+.nodes{margin:.3rem 0 .3rem 1.1rem;padding:0;font-size:.9rem}
+.nodes li{margin:.2rem 0;overflow-wrap:anywhere}
+.error{color:var(--diff);font-weight:600;min-height:1.2em;outline:none}
+.tbl{width:100%;border-collapse:collapse;font-size:.88rem;margin:.6rem 0;display:block;overflow-x:auto}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.st-pass{color:var(--ok)}.st-fail{color:var(--diff)}.st-not{color:var(--unr)}
+#test-sum.fail{color:var(--diff);font-weight:700}
+.offscreen{position:absolute;left:-9999px;top:0}
+footer{margin-top:2.4rem;padding-top:1rem;border-top:1px solid var(--line)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Replay a claim</h1>
+<p class="lead">A claim here is one exact read of a blockchain: a contract, a call, a block, and the answer that was written down. This page asks public nodes the same question from your browser and tells you whether the answer is the same.</p>
+<p>The three words are the ones the reference checker prints.</p>
+<ul class="legend" aria-label="The three verdicts">
+<li class="l-ok"><strong>OK</strong>: the nodes returned the written value at that block.</li>
+<li class="l-diff"><strong>DIFFERENCE</strong>: no node that gave a readable answer returned the written value. In the check of saved evidence, it also means that the saved answers do not match their own fingerprint.</li>
+<li class="l-unr"><strong>UNREAD</strong>: no verdict, and the reason is shown (a node that dropped old blocks, the wrong network, nodes that disagree, no answer). An unread claim is never a match and never a zero.</li>
+</ul>
+<p class="note">A match means that public nodes returned that value at that block. It does not say who wrote the claim, it does not say the claim matters, and a node can be wrong. Nothing on this page is signed. The label <em id="label-published"></em> only says that a claim is identical to one published in this file, and it holds only for the copy of this page served from realspap.github.io: a copy hosted anywhere else compares against its own list and proves nothing about RealSpap. Every other claim is labelled <em id="label-notpublished"></em>.</p>
+
+<section id="incoming" hidden></section>
+
+<section aria-labelledby="h-rpc">
+<h2 id="h-rpc">Your own node (optional)</h2>
+<label for="own-rpc">RPC address<span class="hint">If you run or trust a node, it is asked as well as the listed ones. It stays in this page and never goes into a link.</span></label>
+<input id="own-rpc" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://your-node.example/rpc">
+<p id="own-rpc-msg" class="error" role="status"></p>
+</section>
+
+<section aria-labelledby="h-first">
+<h2 id="h-first">A claim to replay</h2>
+<p class="note">A plain fact about a public contract, with no owner and no judgement in it.</p>
+<div id="first-claim"></div>
+</section>
+
+<section aria-labelledby="h-testnet">
+<h2 id="h-testnet">Claims read on testnets</h2>
+<p class="note">These read contracts we deployed on public test networks (Ethereum Sepolia, Base Sepolia, HyperEVM testnet); each card shows the day and the minute of the first read. A1 to A3 are the three examples of the Standard, same block, same value, same saved answers; their “valid until” date was moved to 25 November 2027 on 25 November 2026 without a new read, because a reading at a named block does not age: what can age is whether the nodes still keep that block. Testnet nodes drop old blocks, so one of them can turn UNREAD with its reason. That is the expected way for it to fail.</p>
+<div id="testnet-claims"></div>
+</section>
+
+<section aria-labelledby="h-make">
+<h2 id="h-make">Make your own claim</h2>
+<p>Fill the form and the page writes the exact call for you. No command line needed.</p>
+<label for="f-chain">Network</label><select id="f-chain"></select>
+<label for="f-to">Contract address</label><input id="f-to" type="text" autocomplete="off" spellcheck="false" placeholder="0x...">
+<label for="f-sig">Function<span class="hint">Written as name(type,type). Types: address, bool, bytes32, uint8 to uint256.</span></label><input id="f-sig" type="text" autocomplete="off" spellcheck="false" placeholder="hasRole(bytes32,address)">
+<label for="f-args">Arguments, one per line<span class="hint">In the same order as the function. Leave empty when it takes none. The admin role of most contracts is a bytes32 made only of zeros; any other role is the hash of its name.</span></label><textarea id="f-args" rows="3" spellcheck="false"></textarea>
+<label for="f-block">Block<span class="hint">A whole number, decimal; a block explorer shows the number of a recent block. For an old block the nodes must still keep that old state; if they do not, the result is UNREAD with the reason.</span></label><input id="f-block" type="text" inputmode="numeric" autocomplete="off" placeholder="58763363">
+<label for="f-ret">The answer is a<span class="hint">One single value: the function returns one bool, number, address or bytes32. A text or a list cannot be written here.</span></label><select id="f-ret"><option value="bool">bool</option><option value="uint256">number (uint256)</option><option value="address">address</option><option value="bytes32">bytes32</option></select>
+<label for="f-expected">Expected answer</label><input id="f-expected" type="text" autocomplete="off" spellcheck="false">
+<div id="f-compare-row" hidden><label for="f-compare">The number must be</label><select id="f-compare"><option value="equal">equal to the expected number</option><option value="gte">at least the expected number</option><option value="lte">at most the expected number</option></select></div>
+<label for="f-claim">Your sentence (optional)<span class="hint">If you leave it empty the page writes one from the form.</span></label><input id="f-claim" type="text" autocomplete="off">
+<div class="actions"><button type="button" class="primary" id="f-build">Write the claim</button><button type="button" id="f-example">Fill an example (hasRole)</button></div>
+<p id="f-error" class="error" role="alert" tabindex="-1"></p>
+<div id="f-out"></div>
+</section>
+
+<section aria-labelledby="h-open">
+<h2 id="h-open">Open a claim someone sent you</h2>
+<label for="open-text">Paste a replay link, or the record (JSON)</label>
+<textarea id="open-text" rows="3" spellcheck="false" placeholder="https://.../replay.html#c=..."></textarea>
+<div class="actions"><button type="button" id="open-go">Open</button></div>
+<p id="open-msg" class="error" role="status"></p>
+</section>
+
+<section aria-labelledby="h-test">
+<h2 id="h-test">Verifier test</h2>
+<p>This is the check that the checker itself works. The two claims below are planted false on purpose: each must come back DIFFERENCE. Two more checks send a true claim to a node of the wrong network and to a node that does not answer: each must come back UNREAD.</p>
+<div id="planted-claims"></div>
+<div class="actions"><button type="button" class="primary" id="test-run">Run the verifier test</button></div>
+<p id="test-sum" class="note" role="status"></p>
+<table class="tbl"><thead><tr><th>Test</th><th>Expected</th><th>Got</th><th>Result</th></tr></thead><tbody id="test-body"></tbody></table>
+</section>
+
+<footer>
+<p class="note">This page reads the Replay Standard, first version, frozen on 14 November 2026. The Standard and the reference checker, <code>replay_verify.py</code>, are published with this page at <a href="https://realspap.github.io/oracle/replay-standard/">realspap.github.io/oracle/replay-standard/</a>. The records shown on this page are in <code>claims.json</code>, in the same folder. To replay a record that names its own nodes, run <code>python3 replay_verify.py claims.json --trust-record-nodes</code>. This page only reads: it can call eth_call, eth_getCode, eth_getStorageAt, eth_getBlockByNumber (header only) and eth_chainId, nothing else, and only the nodes listed in this file plus the one you add. Each node sees your IP address. Public domain (CC0). No file, script or font is loaded from anywhere else.</p>
+</footer>
+</main>
+<script>
+const BUILTIN = {
+ "first": {
+  "id": "M1",
+  "claim": "On Ethereum mainnet, the contract 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 (wrapped ether, WETH9) reports 18 decimals at block 20000000.",
+  "network": {
+   "name": "Ethereum mainnet",
+   "chainId": 1
+  },
+  "point": {
+   "kind": "block",
+   "number": 20000000,
+   "read_at_utc": "2026-11-27T12:57Z"
+  },
+  "replay": {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+     "data": "0x313ce567"
+    },
+    "BLOCK"
+   ],
+   "select": [],
+   "at": "point",
+   "nodes": [
+    "https://eth.drpc.org",
+    "https://rpc.mevblocker.io",
+    "https://1rpc.io/eth",
+    "https://ethereum-rpc.publicnode.com"
+   ]
+  },
+  "expires": {
+   "valid_until": "2027-11-25T00:00Z"
+  },
+  "state": {
+   "read": true
+  },
+  "expected": {
+   "value": "0x0000000000000000000000000000000000000000000000000000000000000012"
+  },
+  "raw": {
+   "responses": {
+    "https://eth.drpc.org": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000012\"}",
+    "https://rpc.mevblocker.io": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000012\"}"
+   },
+   "sha256": "93445d28e4b5901108c77f0a9c219a7e1e75f160ae53d3cb454f2cdf1b729c60"
+  }
+ },
+ "testnets": [
+  {
+   "id": "A1",
+   "claim": "On Ethereum Sepolia, the staleness window of the oracle is 777600 seconds (9 days).",
+   "network": {
+    "name": "Ethereum Sepolia",
+    "chainId": 11155111
+   },
+   "point": {
+    "kind": "block",
+    "number": 12134347,
+    "read_at_utc": "2026-11-14T16:42Z"
+   },
+   "replay": {
+    "method": "eth_call",
+    "params": [
+     {
+      "to": "0xB6F8474ccC71AF477c31c2DF663B3942ddfbf906",
+      "data": "0x87cf4696"
+     },
+     "BLOCK"
+    ],
+    "select": [],
+    "at": "point",
+    "nodes": [
+     "https://ethereum-sepolia-rpc.publicnode.com",
+     "https://sepolia.gateway.tenderly.co"
+    ]
+   },
+   "expires": {
+    "valid_until": "2027-11-25T00:00Z"
+   },
+   "state": {
+    "read": true
+   },
+   "expected": {
+    "value": "0x00000000000000000000000000000000000000000000000000000000000bdd80"
+   },
+   "raw": {
+    "responses": {
+     "https://ethereum-sepolia-rpc.publicnode.com": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x00000000000000000000000000000000000000000000000000000000000bdd80\"}",
+     "https://sepolia.gateway.tenderly.co": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x00000000000000000000000000000000000000000000000000000000000bdd80\"}"
+    },
+    "sha256": "7afcce9605681b2c8468af3abdf7230d0fbd75f161325915008e77bd6fde64e7"
+   }
+  },
+  {
+   "id": "A2",
+   "claim": "On Base Sepolia, the address 0x20630C6Ab4BA48a80edA46F77b9b6e987A8f32f5 holds the admin role of the oracle 0x50840a7667baEa9D05ad4ae3dCeb384724b58720.",
+   "network": {
+    "name": "Base Sepolia",
+    "chainId": 84532
+   },
+   "point": {
+    "kind": "block",
+    "number": 58763363,
+    "read_at_utc": "2026-11-14T16:42Z"
+   },
+   "replay": {
+    "method": "eth_call",
+    "params": [
+     {
+      "to": "0x50840a7667baEa9D05ad4ae3dCeb384724b58720",
+      "data": "0x91d14854000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020630c6ab4ba48a80eda46f77b9b6e987a8f32f5"
+     },
+     "BLOCK"
+    ],
+    "select": [],
+    "at": "point",
+    "nodes": [
+     "https://sepolia.base.org",
+     "https://base-sepolia-rpc.publicnode.com"
+    ]
+   },
+   "expires": {
+    "valid_until": "2027-11-25T00:00Z"
+   },
+   "state": {
+    "read": true
+   },
+   "expected": {
+    "value": "0x0000000000000000000000000000000000000000000000000000000000000001"
+   },
+   "raw": {
+    "responses": {
+     "https://sepolia.base.org": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000001\"}",
+     "https://base-sepolia-rpc.publicnode.com": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000001\"}"
+    },
+    "sha256": "b6e6033834eab6efdf480ae79d5e67268f7f5cadd4402b3cc60b52457998ba2f"
+   }
+  },
+  {
+   "id": "A3",
+   "claim": "On HyperEVM testnet, the address 0x646968c33D8F6d5A343B68a6F8b1Ce52F13414ba does not hold the updater role of the oracle 0x50840a7667baEa9D05ad4ae3dCeb384724b58720.",
+   "network": {
+    "name": "HyperEVM testnet",
+    "chainId": 998
+   },
+   "point": {
+    "kind": "block",
+    "number": 69615164,
+    "read_at_utc": "2026-11-14T16:42Z"
+   },
+   "replay": {
+    "method": "eth_call",
+    "params": [
+     {
+      "to": "0x50840a7667baEa9D05ad4ae3dCeb384724b58720",
+      "data": "0x91d1485473e573f9566d61418a34d5de3ff49360f9c51fec37f7486551670290f6285dab000000000000000000000000646968c33d8f6d5a343b68a6f8b1ce52f13414ba"
+     },
+     "BLOCK"
+    ],
+    "select": [],
+    "at": "point",
+    "nodes": [
+     "https://998.rpc.thirdweb.com",
+     "https://rpc.hyperliquid-testnet.xyz/evm"
+    ]
+   },
+   "expires": {
+    "valid_until": "2027-11-25T00:00Z"
+   },
+   "state": {
+    "read": true
+   },
+   "expected": {
+    "value": "0x0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "raw": {
+    "responses": {
+     "https://998.rpc.thirdweb.com": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000000\"}",
+     "https://rpc.hyperliquid-testnet.xyz/evm": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000000\"}"
+    },
+    "sha256": "b1fbaa5c59d54e8b603fe39cd7245a247559af5904174b8f9a89678b35b6a6fa"
+   }
+  }
+ ],
+ "planted": [
+  {
+   "id": "A4-planted-false",
+   "claim": "PLANTED FALSE: the staleness window is said to be 777601 seconds.",
+   "network": {
+    "name": "Ethereum Sepolia",
+    "chainId": 11155111
+   },
+   "point": {
+    "kind": "block",
+    "number": 12134347,
+    "read_at_utc": "2026-11-14T16:42Z"
+   },
+   "replay": {
+    "method": "eth_call",
+    "params": [
+     {
+      "to": "0xB6F8474ccC71AF477c31c2DF663B3942ddfbf906",
+      "data": "0x87cf4696"
+     },
+     "BLOCK"
+    ],
+    "select": [],
+    "at": "point",
+    "nodes": [
+     "https://ethereum-sepolia-rpc.publicnode.com",
+     "https://sepolia.gateway.tenderly.co"
+    ]
+   },
+   "expires": {
+    "valid_until": "2027-11-25T00:00Z"
+   },
+   "state": {
+    "read": true
+   },
+   "expected": {
+    "value": "0x00000000000000000000000000000000000000000000000000000000000bdd81"
+   },
+   "raw": {
+    "responses": {
+     "https://ethereum-sepolia-rpc.publicnode.com": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x00000000000000000000000000000000000000000000000000000000000bdd80\"}",
+     "https://sepolia.gateway.tenderly.co": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x00000000000000000000000000000000000000000000000000000000000bdd80\"}"
+    },
+    "sha256": "7afcce9605681b2c8468af3abdf7230d0fbd75f161325915008e77bd6fde64e7"
+   }
+  },
+  {
+   "id": "A5-planted-false",
+   "claim": "PLANTED FALSE: the claim says the address 0x20630C6Ab4BA48a80edA46F77b9b6e987A8f32f5 does NOT hold the admin role of the oracle 0x50840a7667baEa9D05ad4ae3dCeb384724b58720 (the nodes answered the opposite).",
+   "network": {
+    "name": "Base Sepolia",
+    "chainId": 84532
+   },
+   "point": {
+    "kind": "block",
+    "number": 58763363,
+    "read_at_utc": "2026-11-14T16:42Z"
+   },
+   "replay": {
+    "method": "eth_call",
+    "params": [
+     {
+      "to": "0x50840a7667baEa9D05ad4ae3dCeb384724b58720",
+      "data": "0x91d14854000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020630c6ab4ba48a80eda46f77b9b6e987a8f32f5"
+     },
+     "BLOCK"
+    ],
+    "select": [],
+    "at": "point",
+    "nodes": [
+     "https://sepolia.base.org",
+     "https://base-sepolia-rpc.publicnode.com"
+    ]
+   },
+   "expires": {
+    "valid_until": "2027-11-25T00:00Z"
+   },
+   "state": {
+    "read": true
+   },
+   "expected": {
+    "value": "0x0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "raw": {
+    "responses": {
+     "https://sepolia.base.org": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000001\"}",
+     "https://base-sepolia-rpc.publicnode.com": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000001\"}"
+    },
+    "sha256": "b6e6033834eab6efdf480ae79d5e67268f7f5cadd4402b3cc60b52457998ba2f"
+   }
+  }
+ ]
+};
+"use strict";
+/* ---- core: no DOM here. Tested in Node (test-core.js) and run unchanged in the page. ---- */
+const STANDARD = "replay-standard/0.1";
+/* The ONLY place where the display labels are written (they are not signatures: nothing here is signed). */
+const LABELS = { published: "Published by RealSpap", planted: "Published by RealSpap, planted false as a test", notpublished: "Not published by RealSpap" };   // labels of 27 November 2026: no word of signature, nothing here is signed
+const CHAINS = {
+  1: { name: "Ethereum mainnet", nodes: ["https://eth.drpc.org", "https://rpc.mevblocker.io", "https://1rpc.io/eth", "https://ethereum-rpc.publicnode.com"] },
+  11155111: { name: "Ethereum Sepolia", nodes: ["https://sepolia.gateway.tenderly.co", "https://ethereum-sepolia-rpc.publicnode.com"] },
+  84532: { name: "Base Sepolia", nodes: ["https://sepolia.base.org", "https://base-sepolia-rpc.publicnode.com"] },
+  998: { name: "HyperEVM testnet", nodes: ["https://998.rpc.thirdweb.com", "https://rpc.hyperliquid-testnet.xyz/evm"] }
+};
+const CLOSED = new Set(Object.values(CHAINS).flatMap(c => c.nodes));
+const STANDARD_METHODS = ["eth_call", "eth_getCode", "eth_getStorageAt", "eth_getBlockByNumber", "eth_chainId", "eth_blockNumber", "eth_getLogs", "getAccountInfo", "getMultipleAccounts", "getGenesisHash", "getSlot", "getBlockTime", "getBalance"];
+const PAGE_METHODS = ["eth_call", "eth_getCode", "eth_getStorageAt", "eth_getBlockByNumber", "eth_chainId"];
+const MAX_DATA = 2 + 2 * 1024, MAX_RECORD = 512 * 1024, MAX_RESPONSE = 4 * 1024 * 1024, RPC_MS = 15000;
+
+class Refused extends Error { constructor(kind, msg) { super(msg); this.kind = kind; } }   // kind: invalid | unsupported
+
+function canon(o) {
+  if (Array.isArray(o)) return "[" + o.map(canon).join(",") + "]";
+  if (o && typeof o === "object") return "{" + Object.keys(o).sort().map(k => JSON.stringify(k) + ":" + canon(o[k])).join(",") + "}";
+  return JSON.stringify(o);
+}
+
+/* ---- keccak-256 (Ethereum's, not NIST SHA-3), BigInt lanes ---- */
+const M64 = (1n << 64n) - 1n;
+const rotl = (x, n) => (((x << BigInt(n)) | (x >> BigInt(64 - n))) & M64);
+const RC = [0x0000000000000001n, 0x0000000000008082n, 0x800000000000808an, 0x8000000080008000n, 0x000000000000808bn, 0x0000000080000001n, 0x8000000080008081n, 0x8000000000008009n, 0x000000000000008an, 0x0000000000000088n, 0x0000000080008009n, 0x000000008000000an, 0x000000008000808bn, 0x800000000000008bn, 0x8000000000008089n, 0x8000000000008003n, 0x8000000000008002n, 0x8000000000000080n, 0x000000000000800an, 0x800000008000000an, 0x8000000080008081n, 0x8000000000008080n, 0x0000000080000001n, 0x8000000080008008n];
+const ROTC = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 2, 14, 27, 41, 56, 8, 25, 43, 62, 18, 39, 61, 20, 44];
+const PILN = [10, 7, 11, 17, 18, 3, 5, 16, 8, 21, 24, 4, 15, 23, 19, 13, 12, 2, 20, 14, 22, 9, 6, 1];
+function keccakF(s) {
+  for (let r = 0; r < 24; r++) {
+    const bc = [];
+    for (let i = 0; i < 5; i++) bc[i] = s[i] ^ s[i + 5] ^ s[i + 10] ^ s[i + 15] ^ s[i + 20];
+    for (let i = 0; i < 5; i++) { const t = bc[(i + 4) % 5] ^ rotl(bc[(i + 1) % 5], 1); for (let j = 0; j < 25; j += 5) s[j + i] ^= t; }
+    let t = s[1];
+    for (let i = 0; i < 24; i++) { const j = PILN[i], b = s[j]; s[j] = rotl(t, ROTC[i]); t = b; }
+    for (let j = 0; j < 25; j += 5) { const b = s.slice(j, j + 5); for (let i = 0; i < 5; i++) s[j + i] = b[i] ^ ((~b[(i + 1) % 5] & M64) & b[(i + 2) % 5]); }
+    s[0] ^= RC[r];
+  }
+}
+function keccak256(bytes) {
+  const rate = 136, n = bytes.length, m = new Uint8Array(n + rate - (n % rate)), s = new Array(25).fill(0n);
+  m.set(bytes); m[n] ^= 0x01; m[m.length - 1] ^= 0x80;
+  for (let off = 0; off < m.length; off += rate) {
+    for (let i = 0; i < rate / 8; i++) { let lane = 0n; for (let k = 7; k >= 0; k--) lane = (lane << 8n) | BigInt(m[off + i * 8 + k]); s[i] ^= lane; }
+    keccakF(s);
+  }
+  const out = new Uint8Array(32);
+  for (let i = 0; i < 4; i++) for (let k = 0; k < 8; k++) out[i * 8 + k] = Number((s[i] >> BigInt(8 * k)) & 0xffn);
+  return out;
+}
+const utf8 = s => new TextEncoder().encode(s);
+const toHex = b => Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+const keccakHex = s => toHex(keccak256(utf8(s)));
+
+/* ---- ABI: the few types a form can write ---- */
+function parseSig(sig) {
+  const m = /^([A-Za-z_$][A-Za-z0-9_$]*)\(([^()\[\]]*)\)$/.exec(String(sig).replace(/\s+/g, ""));
+  if (!m) throw new Refused("invalid", "Write the function as name(type,type), for example hasRole(bytes32,address). Tuples and arrays are not supported here.");
+  const types = m[2] === "" ? [] : m[2].split(",");
+  for (const t of types) if (!(t === "address" || t === "bool" || t === "bytes32" || (/^uint(\d+)$/.test(t) && +t.slice(4) >= 8 && +t.slice(4) <= 256 && +t.slice(4) % 8 === 0)))
+    throw new Refused("invalid", "Argument type not supported: " + t + ". Use address, bool, bytes32 or uint8 to uint256 (write uint256, not uint).");
+  return { sig: m[1] + "(" + types.join(",") + ")", types };
+}
+function checksumOk(a) {   // EIP-55, only checked when the address is written in mixed case
+  const body = a.slice(2);
+  if (body === body.toLowerCase() || body === body.toUpperCase()) return true;
+  const h = keccakHex(body.toLowerCase());
+  return [...body].every((c, i) => /[0-9]/.test(c) || (parseInt(h[i], 16) >= 8) === (c !== c.toLowerCase()));
+}
+function encodeWord(type, text) {
+  const s = String(text).trim();
+  if (type === "address") {
+    if (!/^0x[0-9a-fA-F]{40}$/.test(s)) throw new Refused("invalid", "An address is 0x followed by 40 hexadecimal characters.");
+    if (!checksumOk(s)) throw new Refused("invalid", "This address is written in mixed case and its checksum is wrong: " + s);
+    return "0".repeat(24) + s.slice(2).toLowerCase();
+  }
+  if (type === "bool") { if (/^(true|1)$/i.test(s)) return "0".repeat(63) + "1"; if (/^(false|0)$/i.test(s)) return "0".repeat(64); throw new Refused("invalid", "A boolean is true or false."); }
+  if (type === "bytes32") { if (!/^0x[0-9a-fA-F]{64}$/.test(s)) throw new Refused("invalid", "A bytes32 is 0x followed by 64 hexadecimal characters (the admin role is 0x followed by 64 zeros)."); return s.slice(2).toLowerCase(); }
+  const bits = +type.slice(4);
+  if (!/^(\d+|0x[0-9a-fA-F]+)$/.test(s)) throw new Refused("invalid", "A number is written in decimal or as 0x followed by hexadecimal.");
+  const v = BigInt(s);
+  if (v >= (1n << BigInt(bits))) throw new Refused("invalid", "This number does not fit in " + type + ".");
+  return v.toString(16).padStart(64, "0");
+}
+const RETURNS = { bool: "bool", uint256: "uint256", address: "address", bytes32: "bytes32" };
+
+function buildRecord(f) {
+  const chain = CHAINS[f.chainId];
+  if (!chain) throw new Refused("invalid", "Choose one of the listed networks.");
+  const to = String(f.to).trim();
+  if (!/^0x[0-9a-fA-F]{40}$/.test(to)) throw new Refused("invalid", "The contract address is 0x followed by 40 hexadecimal characters.");
+  if (!checksumOk(to)) throw new Refused("invalid", "The contract address is written in mixed case and its checksum is wrong.");
+  const { sig, types } = parseSig(f.sig);
+  const args = (f.args || []).map(a => String(a).trim()).filter(a => a !== "");
+  if (args.length !== types.length) throw new Refused("invalid", sig + " takes " + types.length + " argument(s), one per line; you wrote " + args.length + ".");
+  const data = "0x" + keccakHex(sig).slice(0, 8) + types.map((t, i) => encodeWord(t, args[i])).join("");
+  const blockText = String(f.block).trim();
+  if (!/^\d+$/.test(blockText) || !Number.isSafeInteger(+blockText)) throw new Refused("invalid", "The block is a whole number (decimal). The word latest is not a block.");
+  if (!RETURNS[f.ret]) throw new Refused("invalid", "Choose the type of the answer.");
+  const exp = encodeWord(f.ret, f.expected);
+  const how = f.ret === "uint256" && (f.compare === "gte" || f.compare === "lte") ? f.compare : "equal";
+  const until = new Date(Date.now() + 365 * 864e5).toISOString().slice(0, 10) + "T00:00Z";
+  const readable = String(f.expected).trim();
+  const claim = String(f.claim || "").trim() || ("On " + chain.name + ", " + sig + (args.length ? " with " + args.join(", ") : "") + " on " + to + " returns " + (how === "gte" ? "at least " : how === "lte" ? "at most " : "") + readable + " at block " + blockText + ".");
+  const rec = { id: "", claim, network: { name: chain.name, chainId: +f.chainId }, point: { kind: "block", number: +blockText },
+    replay: { method: "eth_call", params: [{ to, data }, "BLOCK"], select: [], at: "point", nodes: chain.nodes.slice() },
+    expires: { valid_until: until }, state: { read: true }, expected: how === "equal" ? { value: "0x" + exp } : { value: "0x" + exp, compare: how } };
+  rec.id = "X-" + keccakHex(canon(Object.assign({}, rec, { id: "" }))).slice(0, 8);
+  checkRecord(rec);
+  return rec;
+}
+
+/* ---- the record: same checks as replay_verify.py check_record, for the methods this page replays ---- */
+function parseUtc(s) {
+  if (typeof s !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?Z$/.test(s)) throw new Refused("invalid", "unreadable date: " + JSON.stringify(s));
+  const t = Date.parse(s.length === 17 ? s.slice(0, 16) + ":00Z" : s);
+  if (Number.isNaN(t)) throw new Refused("invalid", "unreadable date: " + s);
+  return new Date(t);
+}
+const isObj = x => x && typeof x === "object" && !Array.isArray(x);
+function checkRecord(r) {
+  const bad = m => { throw new Refused("invalid", (isObj(r) && typeof r.id === "string" ? r.id : "?") + ": " + m); };
+  if (!isObj(r)) throw new Refused("invalid", "a record is an object");
+  for (const k of ["id", "claim", "network", "point", "replay", "expires", "state"]) if (!(k in r)) bad("field missing: " + k);
+  if (typeof r.id !== "string" || !r.id || typeof r.claim !== "string" || !r.claim) bad("id and claim are non-empty strings");
+  if (!/^[A-Za-z0-9._-]{1,64}$/.test(r.id)) bad("id is 1 to 64 letters, digits, dots, dashes or underscores");
+  if (r.claim.length > 500 || /[\u0000-\u0008\u000b-\u001f\u007f‎‏‪-‮⁦-⁩]/.test(r.claim)) bad("the sentence is at most 500 characters and holds no control or direction-changing character");
+  if (!isObj(r.network) || !r.network.name || typeof r.network.name !== "string") bad("network needs a name");
+  if ("genesisBlockHash" in r.network) throw new Refused("unsupported", r.id + ": a record that names the genesis block is replayed with the reference verifier (replay_verify.py), not on this page.");
+  if (!Number.isInteger(r.network.chainId)) { if (typeof r.network.genesisHash === "string") throw new Refused("unsupported", r.id + ": a Solana record is replayed with the reference verifier (replay_verify.py), not on this page."); bad("network needs a chainId (a whole number)"); }
+  if (!isObj(r.point) || r.point.kind !== "block") { if (r.point && r.point.kind === "slot") throw new Refused("unsupported", r.id + ": a slot record is replayed with the reference verifier, not on this page."); bad("point.kind is block"); }
+  if (!Number.isSafeInteger(r.point.number) || r.point.number < 0) bad("point.number is a whole number, zero or more (the word latest is not a named point)");
+  const rep = r.replay;
+  if (!isObj(rep) || typeof rep.method !== "string" || !Array.isArray(rep.params) || !Array.isArray(rep.nodes) || !rep.nodes.length) bad("replay needs method, params and nodes");
+  if (!STANDARD_METHODS.includes(rep.method)) bad("method outside the read-only list: " + rep.method.slice(0, 40));
+  if (!PAGE_METHODS.includes(rep.method)) throw new Refused("unsupported", r.id + ": " + rep.method + " is replayed with the reference verifier (replay_verify.py), not on this page. This page replays " + PAGE_METHODS.join(", ") + ".");
+  if (rep.select !== undefined) {
+    if (!Array.isArray(rep.select) || rep.select.length > 8 || rep.select.some(k => typeof k !== "string" && !Number.isInteger(k))) bad("replay.select is a short list of keys");
+  }
+  if (rep.method === "eth_getBlockByNumber" && (rep.params.length !== 2 || rep.params[1] !== false)) bad("eth_getBlockByNumber reads the header only (second parameter false)");
+  if (rep.method === "eth_call") {
+    const c = rep.params[0];
+    if (!isObj(c) || Object.keys(c).some(k => k !== "to" && k !== "data") || typeof c.to !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(c.to)) bad("eth_call: to (an address) and data only");
+    if (c.data !== undefined && (typeof c.data !== "string" || !/^0x([0-9a-fA-F]{2})*$/.test(c.data) || c.data.length > MAX_DATA)) bad("eth_call: data is hexadecimal bytes, 1024 bytes at most");
+  }
+  const at = rep.at === undefined ? "point" : rep.at;
+  if (at !== "point" && at !== "latest") bad("replay.at is point or latest");
+  if (at === "point") {
+    const flat = canon(rep.params);
+    if (!flat.includes('"BLOCK"')) bad("a replay at a named point carries BLOCK in its command");
+    if (/"(latest|pending|earliest|safe|finalized)"/.test(flat)) bad("a replay at a named point writes no block label (latest, pending, earliest, safe, finalized)");
+  }
+  if (utf8(canon(r)).length > MAX_RECORD) bad("record larger than " + MAX_RECORD + " bytes");
+  if (!isObj(r.expires) || !("valid_until" in r.expires)) bad("expires.valid_until is missing");
+  parseUtc(r.expires.valid_until);
+  if (!isObj(r.state)) bad("state is an object");
+  if (r.state.read === true) {
+    if (!isObj(r.expected) || !("value" in r.expected)) bad("a record that was read carries expected.value");
+    if (!["equal", "gte", "lte"].includes(r.expected.compare === undefined ? "equal" : r.expected.compare)) bad("expected.compare is equal, gte or lte");
+  } else if (r.state.read === false) {
+    if ("expected" in r) bad("a record that was not read carries no expected value (not read is not zero)");
+    if (!r.state.cause) bad("a record that was not read says why (state.cause)");
+  } else bad("state.read is true or false");
+  return r;
+}
+
+/* ---- comparison, as in the reference verifier ---- */
+const norm = v => (typeof v === "string" && /^0[xX][0-9a-fA-F]*$/.test(v) ? v.toLowerCase() : v);
+function toBig(v) {
+  if (typeof v === "boolean") throw new Error("boolean");
+  if (typeof v === "number") { if (!Number.isInteger(v)) throw new Error("not an integer"); return BigInt(v); }
+  const s = String(v); if (!/^(0[xX][0-9a-fA-F]+|-?\d+)$/.test(s)) throw new Error("not a number"); return BigInt(s);
+}
+function holds(got, want, how) {
+  if (how === "equal") return got === want;
+  const g = toBig(got), w = toBig(want);
+  return how === "gte" ? g >= w : g <= w;
+}
+function pyInt(k) { const t = typeof k === "number" ? String(k) : String(k).trim(); if (!/^[+-]?\d+$/.test(t)) throw new Error("not an index"); return parseInt(t, 10); }
+function pick(v, path) {   // same rules as pick() of the reference verifier: a missing key or index raises, there is no property lookup on strings or numbers
+  for (const k of path) {
+    if (isObj(v)) { if (typeof k !== "string" || !Object.prototype.hasOwnProperty.call(v, k)) throw new Error("key not found"); v = v[k]; }
+    else if (Array.isArray(v) || typeof v === "string") { let i = pyInt(k); if (i < 0) i += v.length; if (i < 0 || i >= v.length) throw new Error("index out of range"); v = v[i]; }
+    else throw new Error("cannot look inside this value");
+  }
+  return v;
+}
+function nodeKey(u) { try { const p = new URL(u); return p.hostname.toLowerCase().replace(/\.$/, "") + ":" + (p.port || (p.protocol === "https:" ? "443" : "80")); } catch (e) { return u; } }
+function distinct(urls) { const seen = new Set(), out = []; for (const u of urls) { const k = nodeKey(u); if (!seen.has(k)) { seen.add(k); out.push(u); } } return out; }
+const ARCHIVE = /historical state|pruned|missing trie node|not available|archive|state.*(unavailable|not found)|too old/i;
+function errText(e) {
+  if (e && e.name === "AbortError") return "no answer after " + RPC_MS / 1000 + " seconds";
+  if (e instanceof TypeError) return "no answer in the browser (network error, or this node does not allow browsers: CORS)";
+  return String(e && e.message || e).slice(0, 100);
+}
+
+async function rpc(url, method, params) {
+  if (!PAGE_METHODS.includes(method)) throw new Error("method outside the read-only list");
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), RPC_MS);
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }), redirect: "error", credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", signal: ctl.signal });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const text = await r.text();
+    if (text.length > MAX_RESPONSE) throw new Error("answer larger than " + MAX_RESPONSE + " bytes");
+    return JSON.parse(text);
+  } finally { clearTimeout(t); }
+}
+
+function selectNodes(rec, own, force) {
+  if (force) return { urls: distinct(force), ignored: [] };
+  const wanted = rec.replay.nodes, kept = wanted.filter(u => CLOSED.has(u));
+  let urls = kept.length ? kept : ((CHAINS[rec.network.chainId] || { nodes: [] }).nodes.slice());
+  if (own) urls = [own].concat(urls);
+  return { urls: distinct(urls), ignored: wanted.filter(u => !CLOSED.has(u)) };
+}
+
+/* verdict: OK | DIFFERENCE | UNREAD. UNREAD is never OK and never a zero. */
+async function replayOne(rec, opts) {
+  opts = opts || {};
+  const now = opts.now || new Date();
+  if (rec.state.read === false) return { verdict: "UNREAD", cause: "the author did not read it: " + rec.state.cause, nodes: [], flags: [] };
+  const until = parseUtc(rec.expires.valid_until);
+  if (now > until) return { verdict: "UNREAD", cause: "expired on " + rec.expires.valid_until, nodes: [], flags: [] };
+  const rep = rec.replay, at = rep.at || "point", how = rec.expected.compare || "equal", want = norm(rec.expected.value);
+  const blockArg = at === "point" ? "0x" + rec.point.number.toString(16) : "latest";
+  const params = JSON.parse(canon(rep.params).split('"BLOCK"').join(JSON.stringify(blockArg)));
+  const { urls, ignored } = selectNodes(rec, opts.ownRpc, opts.forceNodes);
+  const base = { want, how, block: blockArg, ignored, at };
+  if (!urls.length) return Object.assign(base, { verdict: "UNREAD", cause: "no node of this page serves this network", nodes: [], flags: [] });
+  const nodes = await Promise.all(urls.map(async url => {
+    const d = { node: url };
+    try {
+      const idn = await rpc(url, "eth_chainId", []);
+      const id = typeof idn.result === "string" && /^0x[0-9a-fA-F]+$/.test(idn.result) ? parseInt(idn.result, 16) : null;
+      if (id === null) { d.unusable = idn.error ? "error: " + JSON.stringify(idn.error).slice(0, 80) : "the node gave no chain id"; return d; }
+      if (id !== rec.network.chainId) { d.unusable = "wrong network (this node says chain " + id + ")"; return d; }
+      const ans = await rpc(url, rep.method, params);
+      if (ans.error || !("result" in ans)) { const e = JSON.stringify(ans.error || ans).slice(0, 110); d.unusable = "error: " + e; if (ARCHIVE.test(e)) d.hint = "this node does not keep state this old (no archive)"; return d; }
+      try {
+        const got = norm(pick(ans.result, rep.select || []));
+        if (got === null || got === undefined || (got === "0x" && rep.method !== "eth_getCode")) throw new Error("empty");
+        d.value = got; d.holds = holds(got, want, how);
+      } catch (e) { delete d.value; d.bad_form = "the node answered in a form that cannot be read: " + JSON.stringify(ans.result).slice(0, 60); }
+    } catch (e) { d.unusable = errText(e); }
+    return d;
+  }));
+  const usable = nodes.filter(d => "value" in d), flags = ignored.length ? ["node_named_by_the_record_ignored"] : [];
+  if (nodes.some(d => "bad_form" in d)) return Object.assign(base, { verdict: "UNREAD", cause: "a node answered in a form that cannot be read (a disagreement of form, not a value)", nodes, flags });
+  if (!usable.length) return Object.assign(base, { verdict: "UNREAD", cause: nodes.some(d => d.hint) ? "no node could read this block: " + nodes.find(d => d.hint).hint : "no node answered", nodes, flags });
+  const held = usable.map(d => d.holds);
+  if (held.some(Boolean) && !held.every(Boolean)) return Object.assign(base, { verdict: "UNREAD", cause: "the nodes disagree: one holds the expected value, another does not", nodes, flags });
+  if (usable.length === 1) flags.push("single_node");
+  return Object.assign(base, { verdict: held.some(Boolean) ? "OK" : "DIFFERENCE", nodes, flags: flags.concat(!held.some(Boolean) && at === "latest" ? ["the value may have moved since the named point"] : []) });
+}
+
+/* ---- offline: the record agrees with its own saved evidence. Proves coherence only, never that a node said it. Same rules as verify_offline() of the reference verifier. ---- */
+const K256 = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+function sha256Hex(msg) {
+  const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19], l = msg.length;
+  const buf = new Uint8Array(((l + 9 + 63) >> 6) << 6); buf.set(msg); buf[l] = 0x80;
+  const dv = new DataView(buf.buffer); dv.setUint32(buf.length - 8, Math.floor(l * 8 / 4294967296)); dv.setUint32(buf.length - 4, (l * 8) >>> 0);
+  const w = new Uint32Array(64), rr = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < buf.length; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) { const a = rr(w[i - 15], 7) ^ rr(w[i - 15], 18) ^ (w[i - 15] >>> 3), b = rr(w[i - 2], 17) ^ rr(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + a + w[i - 7] + b) >>> 0; }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & f) ^ (~e & g)) + K256[i] + w[i]) >>> 0, t2 = ((rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    [a, b, c, d, e, f, g, h].forEach((v, i) => { H[i] = (H[i] + v) >>> 0; });
+  }
+  return H.map(x => x.toString(16).padStart(8, "0")).join("");
+}
+const canonAscii = o => canon(o).replace(/[\u0080-￿]/g, c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));   // as json.dumps with ensure_ascii
+function verifyOffline(rec, now) {
+  now = now || new Date();
+  if (rec.state.read === false) return { verdict: "UNREAD", cause: "the author did not read it: " + rec.state.cause, flags: [] };
+  if (now > parseUtc(rec.expires.valid_until)) return { verdict: "UNREAD", cause: "expired on " + rec.expires.valid_until, flags: [] };
+  const raw = rec.raw;
+  if (!isObj(raw) || !("responses" in raw) || !("sha256" in raw)) return { verdict: "UNREAD", cause: "no saved evidence in this record", flags: [] };
+  if (sha256Hex(utf8(canonAscii(raw.responses))) !== raw.sha256) return { verdict: "DIFFERENCE", cause: "the saved evidence does not match its own fingerprint", flags: [] };
+  const want = norm(rec.expected.value), how = rec.expected.compare || "equal", vals = [], hosts = new Set();
+  for (const url of Object.keys(raw.responses)) {
+    const body = raw.responses[url];
+    if (typeof body === "string" && body.startsWith("ERROR: ")) continue;
+    let ans; try { if (typeof body !== "string") throw new Error("not text"); ans = JSON.parse(body); } catch (e) { continue; }
+    if (!isObj(ans) || "error" in ans || !("result" in ans)) continue;
+    try { const v = norm(pick(ans.result, rec.replay.select || [])); if (v === null || v === undefined || (v === "0x" && rec.replay.method !== "eth_getCode")) throw new Error("empty"); vals.push(v); hosts.add(nodeKey(url)); }
+    catch (e) { return { verdict: "UNREAD", cause: "a saved answer is in a form that cannot be read: " + url, flags: [] }; }
+  }
+  if (!vals.length) return { verdict: "UNREAD", cause: "no usable saved answer", flags: [] };
+  let held; try { held = vals.map(v => holds(v, want, how)); } catch (e) { return { verdict: "UNREAD", cause: "a saved value cannot be compared as a number", flags: [] }; }
+  if (held.some(Boolean) && !held.every(Boolean)) return { verdict: "UNREAD", cause: "the saved answers disagree: one holds the expected value, another does not", flags: [] };
+  const flags = hosts.size === 1 ? ["single_node"] : [];
+  return { verdict: held.some(Boolean) ? "OK" : "DIFFERENCE", flags };
+}
+
+/* ---- the link: whole record in the fragment, compressed when that is shorter ---- */
+function b64u(bytes) { let s = ""; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function unb64u(t) { const s = atob(t.replace(/-/g, "+").replace(/_/g, "/")); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+async function pipe(bytes, stream, cap) {
+  const w = stream.writable.getWriter(); w.write(bytes).catch(() => {}); w.close().catch(() => {});
+  const rd = stream.readable.getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (cap && n > cap) { rd.cancel().catch(() => {}); throw new Refused("invalid", "the link expands to more than " + cap + " bytes"); } parts.push(value); }
+  const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+}
+async function makeToken(rec) {
+  const raw = utf8(canon(rec)); let best = "j." + b64u(raw);
+  if (typeof CompressionStream === "function") { try { const z = "z." + b64u(await pipe(raw, new CompressionStream("deflate-raw"))); if (z.length < best.length) best = z; } catch (e) { /* keep the plain form */ } }
+  return best;
+}
+async function parseToken(tok) {
+  tok = String(tok).trim();
+  if (tok.length > 200000 || !/^[zj]\.[A-Za-z0-9_-]+$/.test(tok)) throw new Refused("invalid", "this is not a replay link (it should contain #c=z. or #c=j. followed by letters and digits)");
+  let bytes; try { bytes = unb64u(tok.slice(2)); } catch (e) { throw new Refused("invalid", "the link is damaged (it is not valid base64)"); }
+  if (tok[0] === "z") { if (typeof DecompressionStream !== "function") throw new Refused("unsupported", "this browser cannot open compressed links"); try { bytes = await pipe(bytes, new DecompressionStream("deflate-raw"), MAX_RECORD); } catch (e) { throw e instanceof Refused ? e : new Refused("invalid", "the link is damaged (it does not decompress)"); } }
+  try { return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)); } catch (e) { throw new Refused("invalid", "the link does not hold a readable record"); }
+}
+/* what a reader may paste: a link, the bare token, or the JSON (a record, or a file of the Standard) */
+async function parsePasted(text) {
+  const t = String(text).trim();
+  if (!t) throw new Refused("invalid", "Paste a replay link, a token or a record first.");
+  if (t[0] === "{") {
+    let o; try { o = JSON.parse(t); } catch (e) { throw new Refused("invalid", "this text is not valid JSON"); }
+    if (isObj(o) && Array.isArray(o.records)) { if (o.standard !== STANDARD) throw new Refused("invalid", "standard expected: " + STANDARD); if (!o.records.length) throw new Refused("invalid", "records: an empty file claims nothing"); const ids = o.records.map(r => (isObj(r) ? r.id : null)), dup = ids.find((x, i) => ids.indexOf(x) !== i); if (dup !== undefined) throw new Refused("invalid", "two records share the id " + String(dup).slice(0, 40) + ": an id names one record"); return o.records; }
+    return [o];
+  }
+  const i = t.indexOf("#c="), tok = i >= 0 ? t.slice(i + 3).split(/\s/)[0] : t;
+  return [await parseToken(tok)];
+}
+function labelFor(rec, builtins) {
+  const c = canon(rec);   // the WHOLE record: any added or changed key, raw evidence included, makes it not published
+  for (const b of builtins) if (canon(b.rec) === c) return b.planted ? LABELS.planted : LABELS.published;
+  return LABELS.notpublished;
+}
+
+if (typeof module !== "undefined") module.exports = { STANDARD, LABELS, CHAINS, CLOSED, canon, keccak256, keccakHex, parseSig, encodeWord, buildRecord, checkRecord, replayOne, makeToken, parseToken, parsePasted, labelFor, Refused, verifyOffline, sha256Hex, pick, isObj, holds, norm, selectNodes, utf8, toHex, checksumOk };
+
+"use strict";
+/* ---- page: everything below touches the DOM. Text from a record is always set with textContent, never as HTML. ---- */
+const $ = id => document.getElementById(id);
+const VERDICT = { OK: ["OK", "v-ok", "✓"], DIFFERENCE: ["DIFFERENCE", "v-diff", "≠"], UNREAD: ["UNREAD", "v-unread", "?"] };   // the three words of the Standard and of the reference checker, nothing else
+const PUBLISHED = [{ rec: BUILTIN.first }].concat(BUILTIN.testnets.map(rec => ({ rec })), BUILTIN.planted.map(rec => ({ rec, planted: true })));
+
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const k in (attrs || {})) { if (k === "class") e.className = attrs[k]; else if (k === "text") e.textContent = attrs[k]; else e.setAttribute(k, attrs[k]); }
+  for (const kid of kids) if (kid !== null && kid !== undefined) e.append(kid);
+  return e;
+}
+function ownRpc() {   // the reader's own node: https, or a node on this computer. Never stored, never put in a link.
+  const v = $("own-rpc").value.trim(), msg = $("own-rpc-msg"); msg.textContent = "";
+  if (!v) return null;
+  if (!/^(https:\/\/[^\s/]+|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)(\/\S*)?$/.test(v)) { msg.textContent = "Not used: write an https address, or http://localhost with a port."; return false; }
+  return v;
+}
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) { return false; }   // the caller then shows the text in a box to copy by hand
+}
+function shareText(token) {   // from a file on a disk the address of the page means nothing to anyone else: share only the part after #
+  const base = location.href.split("#")[0];
+  if (location.protocol === "file:") return { text: "#c=" + token, note: " This page is open from your disk, so only the part from # on is shared. The other person pastes it in the box \"Open a claim someone sent you\" on any copy of this page." };
+  return { text: base + "#c=" + token, note: "" };
+}
+function short(h) { return h.length > 22 ? h.slice(0, 12) + "…" + h.slice(-8) : h; }
+
+function renderResult(res, rec, target) {
+  target.replaceChildren();
+  const [word, cls, sym] = VERDICT[res.verdict];
+  const line = el("p", { class: "verdict " + cls }, el("span", { class: "sym", "aria-hidden": "true", text: sym }), el("strong", { text: word }));
+  const blockText = rec.point.kind === "block" ? "block " + rec.point.number : "the latest state";
+  const many = res.nodes.filter(d => "value" in d).length > 1;
+  let sentence;
+  if (res.verdict === "OK") sentence = " At " + (res.at === "point" ? blockText : "the latest state") + ", the node" + (many ? "s" : "") + " below returned the expected value.";
+  else if (res.verdict === "DIFFERENCE") sentence = " At " + (res.at === "point" ? blockText : "the latest state") + ", the node" + (many ? "s" : "") + " returned a value other than the expected one. Expected " + (res.how === "equal" ? "" : (res.how === "gte" ? "at least " : "at most ")) + res.want + ", got " + [...new Set(res.nodes.filter(d => "value" in d).map(d => d.value))].join(" and ") + ".";
+  else sentence = " No verdict: " + res.cause + ". This is neither a match nor a zero.";
+  line.append(document.createTextNode(sentence));
+  target.append(line);
+  if (res.nodes.length) {
+    const ul = el("ul", { class: "nodes" });
+    for (const d of res.nodes) {
+      const host = new URL(d.node).host;
+      let what; if ("value" in d) what = "answered " + short(d.value) + (d.holds ? " (holds)" : " (does not hold)"); else if (d.bad_form) what = d.bad_form; else what = "unusable: " + d.unusable + (d.hint ? ". " + d.hint[0].toUpperCase() + d.hint.slice(1) : "");
+      ul.append(el("li", {}, el("code", { text: host }), " " + what));
+    }
+    target.append(ul);
+  }
+  const notes = [];
+  if (res.flags.includes("single_node")) notes.push("Only one node could read this, so its answer decides alone.");
+  if (res.ignored && res.ignored.length) notes.push("The record names " + res.ignored.length + " node(s) outside this page's list; they were not called.");
+  if (res.flags.includes("the value may have moved since the named point")) notes.push("This claim reads the latest state, so the value may have moved since it was written.");
+  for (const n of notes) target.append(el("p", { class: "note", text: n }));
+  target.append(el("p", { class: "note", text: "Replayed " + new Date().toISOString().slice(0, 19) + "Z from your browser. Each node saw your IP address, as with any RPC request." }));
+}
+
+function renderOffline(v, target) {   // the record against its own saved evidence: coherence only
+  target.replaceChildren();
+  const [word, cls, sym] = VERDICT[v.verdict];
+  const what = v.verdict === "OK" ? " The saved answers hold the expected value." : v.verdict === "DIFFERENCE" ? " " + (v.cause ? v.cause[0].toUpperCase() + v.cause.slice(1) + "." : "The saved answers do not hold the expected value.") : " No verdict: " + v.cause + ". This is neither a match nor a zero.";
+  target.append(el("p", { class: "verdict " + cls }, el("span", { class: "sym", "aria-hidden": "true", text: sym }), el("strong", { text: word }), what),
+    el("p", { class: "note", text: "This reads only what the record itself carries. It proves that the record agrees with its saved evidence, not that a node ever said it: replay the claim for that." }));
+  if (v.flags && v.flags.includes("single_node")) target.append(el("p", { class: "note", text: "Only one saved node answer was usable." }));
+}
+
+function renderCard(rec, parent, opts) {
+  opts = opts || {};
+  const label = labelFor(rec, PUBLISHED);
+  const card = el("article", { class: "card" });
+  card.append(el("p", { class: "meta" }, el("span", { class: "tag" + (label === LABELS.notpublished ? " tag-notpublished" : ""), text: label }), el("span", { class: "idtxt", text: " " + rec.id })));
+  card.append(el("p", { class: "claim", text: rec.claim }));
+  const dl = el("dl", { class: "facts" });
+  const row = (k, v, code) => { dl.append(el("dt", { text: k }), el("dd", {}, code ? el("code", { text: v }) : v)); };
+  const known = CHAINS[rec.network.chainId];
+  row("Network", (known ? known.name : rec.network.name) + " (chain " + rec.network.chainId + ")");
+  if (known && known.name !== rec.network.name) row("Name in the record", "\u201c" + rec.network.name + "\u201d, which is not the name of chain " + rec.network.chainId + ". The chain id decides.");
+  row("Block", rec.replay.at === "latest" ? "Latest state (the number " + rec.point.number + " is not read)" : String(rec.point.number));
+  row("First read", /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/.test(String(rec.point.read_at_utc)) ? rec.point.read_at_utc.replace("T", " ").replace("Z", " UTC") : "date not recorded in this claim");
+  const rep = rec.replay;
+  if (rep.method === "eth_call") {
+    row("Contract", rep.params[0].to, true);
+    const h = (rep.params[0].data || "0x").slice(2), lines = h.length < 8 ? ["empty call"] : ["function selector 0x" + h.slice(0, 8)];
+    for (let i = 8; i < h.length; i += 64) { const w = h.slice(i, i + 64); lines.push("argument " + ((i - 8) / 64 + 1) + ": 0x" + w + (/^0{24}[0-9a-fA-F]{40}$/.test(w) ? " (an address)" : "")); }
+    const dd = el("dd", {}); lines.forEach((t, i) => { if (i) dd.append(document.createElement("br")); dd.append(el("code", { text: t })); });
+    dl.append(el("dt", { text: "Question asked" }), dd);
+    if (rep.select && rep.select.length) row("Keeping only", JSON.stringify(rep.select) + " of the answer", true);
+  } else row("Read", rep.method + " " + JSON.stringify(rep.params).slice(0, 200) + (rep.select && rep.select.length ? ", keeping only " + JSON.stringify(rep.select) : ""), true);
+  if (rec.state.read === true) {
+    const v = String(rec.expected.value), dec = /^0x[0-9a-fA-F]{64}$/.test(v) && BigInt(v) < 2n ** 64n ? " (= " + BigInt(v) + ")" : "";
+    row(rec.expected.compare === "gte" ? "Expected, at least" : rec.expected.compare === "lte" ? "Expected, at most" : "Expected", v + dec, true);
+  } else row("Not read", String(rec.state.cause).slice(0, 300));
+  row("Valid until", rec.expires.valid_until);
+  card.append(dl, el("p", { class: "note", text: (label === LABELS.notpublished ? "This claim is not in the list published by RealSpap. " : "") + "The sentence is the author's. The block, the question and the expected value above are what the nodes are actually asked." }));
+  const out = el("div", { class: "result", "aria-live": "polite" });
+  const btn = el("button", { type: "button", class: "primary", text: "Replay this claim", "aria-label": "Replay this claim " + rec.id });
+  const cp = el("button", { type: "button", text: "Copy replay link", "aria-label": "Copy replay link " + rec.id });
+  const cpmsg = el("span", { class: "note inline", role: "status" });
+  const linkbox = el("input", { type: "text", readonly: "readonly", hidden: "hidden", "aria-label": "Replay link of claim " + rec.id });
+  btn.addEventListener("click", async () => {
+    const own = ownRpc(); if (own === false) return;
+    btn.disabled = true; btn.textContent = "Replaying…"; out.replaceChildren(el("p", { class: "note", text: "Asking the nodes…" }));
+    try { renderResult(await replayOne(rec, { ownRpc: own }), rec, out); } catch (e) { out.replaceChildren(el("p", { class: "verdict v-unread" }, el("strong", { text: "UNREAD" }), " " + (e.kind ? e.message : "unexpected error: " + e.message))); }
+    btn.disabled = false; btn.textContent = "Replay again";
+  });
+  cp.addEventListener("click", async () => {
+    const s = shareText(await makeToken(rec));
+    if (await copyText(s.text)) { linkbox.hidden = true; cpmsg.textContent = " Link copied (" + s.text.length + " characters)." + s.note; }
+    else { linkbox.value = s.text; linkbox.hidden = false; linkbox.focus(); linkbox.select(); cpmsg.textContent = " Your browser refused to copy: the link is in the box below, select it and copy it." + s.note; }
+  });
+  const acts = el("div", { class: "actions" }, btn, cp);
+  if (rec.raw && rec.state.read === true) {
+    const off = el("button", { type: "button", text: "Check saved evidence (no network)", "aria-label": "Check the saved evidence of claim " + rec.id + " without network" });
+    off.addEventListener("click", () => { try { renderOffline(verifyOffline(rec), out); } catch (e) { out.replaceChildren(el("p", { class: "verdict v-unread" }, el("strong", { text: "UNREAD" }), " " + e.message)); } });
+    acts.append(off);
+  }
+  acts.append(cpmsg);
+  card.append(acts, linkbox, out);
+  parent.append(card);
+  if (opts.autoReplay) btn.click();
+  return card;
+}
+
+/* ---- form ---- */
+function readForm() {
+  return { chainId: $("f-chain").value, to: $("f-to").value, sig: $("f-sig").value, args: $("f-args").value.split("\n"), block: $("f-block").value, ret: $("f-ret").value, expected: $("f-expected").value, compare: $("f-compare").value, claim: $("f-claim").value };
+}
+async function onBuild() {
+  const err = $("f-error"), out = $("f-out"); err.textContent = ""; out.replaceChildren();
+  let rec; try { rec = buildRecord(readForm()); } catch (e) { err.textContent = e.kind ? e.message : "Unexpected error: " + e.message; err.focus(); return; }
+  const share = shareText(await makeToken(rec)), link = share.text;
+  const doc = JSON.stringify({ standard: STANDARD, records: [rec] }, null, 1);
+  const linkBox = el("input", { id: "f-link", type: "text", readonly: "readonly", value: link, "aria-label": "Replay link" });
+  const jsonBox = el("textarea", { id: "f-json", readonly: "readonly", rows: "10", "aria-label": "Record for the reference verifier" }); jsonBox.value = doc;
+  const msg = el("span", { class: "note inline", role: "status" });
+  const b1 = el("button", { type: "button", class: "primary", text: "Copy replay link" }), b2 = el("button", { type: "button", text: "Copy record (JSON)" }), b3 = el("button", { type: "button", text: "Download JSON" });
+  b1.addEventListener("click", async () => { if (await copyText(link)) msg.textContent = " Link copied (" + link.length + " characters)." + share.note; else { linkBox.focus(); linkBox.select(); msg.textContent = " Copy refused by the browser: the link is selected, copy it by hand." + share.note; } });
+  b2.addEventListener("click", async () => { if (await copyText(doc)) msg.textContent = " Record copied."; else { jsonBox.focus(); jsonBox.select(); msg.textContent = " Copy refused by the browser: the text is selected, copy it by hand."; } });
+  b3.addEventListener("click", () => { const a = el("a", { href: URL.createObjectURL(new Blob([doc], { type: "application/json" })), download: rec.id + ".json" }); document.body.append(a); a.click(); a.remove(); });
+  out.append(el("h3", { text: "Your claim" }));
+  renderCard(rec, out);
+  out.append(el("h3", { text: "Share it" }), el("p", { class: "note", text: "The link holds the whole claim after the # sign, so nothing is stored anywhere and it works on any copy of this page. Anyone who opens it sees your claim as " + LABELS.notpublished + "." + share.note }), linkBox, el("div", { class: "actions" }, b1, b2, b3, msg),
+    el("h3", { text: "Same claim as a file" }), el("p", { class: "note", text: "Save as claim.json, then run: python3 replay_verify.py claim.json --trust-record-nodes" }), jsonBox);
+}
+function syncForm() {
+  const isUint = $("f-ret").value === "uint256";
+  $("f-compare-row").hidden = !isUint; if (!isUint) $("f-compare").value = "equal";
+  const hint = { bool: "true or false", uint256: "a whole number", address: "0x followed by 40 hexadecimal characters", bytes32: "0x followed by 64 hexadecimal characters" };
+  $("f-expected").placeholder = hint[$("f-ret").value];
+}
+function useHasRoleExample() {
+  $("f-chain").value = "84532"; $("f-to").value = "0x50840a7667baEa9D05ad4ae3dCeb384724b58720"; $("f-sig").value = "hasRole(bytes32,address)";
+  $("f-args").value = "0x" + "0".repeat(64) + "\n0x20630C6Ab4BA48a80edA46F77b9b6e987A8f32f5"; $("f-block").value = "58763363"; $("f-ret").value = "bool"; $("f-expected").value = "true"; $("f-claim").value = ""; syncForm();
+}
+
+/* ---- opening a claim someone sent ---- */
+async function showIncoming(recs, where) {
+  const box = $("incoming"); box.replaceChildren(); box.hidden = false;
+  box.append(el("h2", { text: where === "link" ? "A claim from a link" : "A claim you pasted" }), el("p", { class: "note", text: "Nothing has been replayed yet. Read the claim, then press the button. Its label says who published it only if it is identical to a claim published here; any other claim is " + LABELS.notpublished + "." }));
+  for (const r of recs.slice(0, 20)) {
+    try { checkRecord(r); renderCard(r, box); } catch (e) { box.append(el("div", { class: "card" }, el("p", { class: "verdict v-unread" }, el("strong", { text: "Refused (not a verdict)" }), " " + (e.kind ? e.message : "unexpected error: " + e.message)), el("p", { class: "note", text: "A claim that is badly formed is refused before any node is called. This is not a verdict about the contract." }))); }
+  }
+  if (recs.length > 20) box.append(el("p", { class: "note", text: recs.length - 20 + " more records not shown." }));
+}
+async function loadFromHash() {
+  const m = /^#c=(.+)$/.exec(location.hash);
+  if (!m) { if (!$("incoming").dataset.pasted) $("incoming").hidden = true; return; }
+  try { await showIncoming([await parseToken(m[1])], "link"); } catch (e) { $("incoming").hidden = false; $("incoming").replaceChildren(el("h2", { text: "A claim from a link" }), el("div", { class: "card" }, el("p", { class: "verdict v-unread" }, el("strong", { text: "Refused (not a verdict)" }), " " + (e.kind ? e.message : "unexpected error: " + e.message)), el("p", { class: "note", text: "A claim that cannot be read is refused before any node is called. This is not a verdict about the contract." }))); }
+  $("incoming").scrollIntoView({ block: "start" });
+}
+async function onOpen() {
+  const msg = $("open-msg"); msg.textContent = "";
+  try { const recs = await parsePasted($("open-text").value); $("incoming").dataset.pasted = "1"; await showIncoming(recs, "paste"); $("incoming").scrollIntoView({ block: "start" }); }
+  catch (e) { msg.textContent = e.kind ? e.message : "Unexpected error: " + e.message; }
+}
+
+/* ---- the verifier test: the page checks itself, in the open ---- */
+async function runTests() {
+  const body = $("test-body"), sum = $("test-sum"), btn = $("test-run"); body.replaceChildren(); btn.disabled = true; sum.textContent = "Running…";
+  let pass = 0, fail = 0, und = 0;
+  const add = (name, expected, got, status, why) => { if (status === "PASS") pass++; else if (status === "FAIL") fail++; else und++; body.append(el("tr", {}, el("td", { text: name }), el("td", { text: expected }), el("td", { text: got + (why ? " (" + why + ")" : "") }), el("td", {}, el("strong", { class: "st-" + status.split(" ")[0].toLowerCase(), text: status })))); };
+  const offline = (name, f) => { let ok = false, why = ""; try { ok = f(); } catch (e) { why = e.message; } add(name, "true", String(ok), ok ? "PASS" : "FAIL", why); };
+  offline("keccak-256 of the empty string", () => keccakHex("") === "c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470");
+  offline("selector of hasRole(bytes32,address) is 91d14854", () => keccakHex("hasRole(bytes32,address)").slice(0, 8) === "91d14854");
+  offline("the form rebuilds the call data of claim A2", () => { const a2 = BUILTIN.testnets[1]; return buildRecord({ chainId: 84532, to: a2.replay.params[0].to, sig: "hasRole(bytes32,address)", args: ["0x" + "0".repeat(64), "0x20630C6Ab4BA48a80edA46F77b9b6e987A8f32f5"], block: String(a2.point.number), ret: "bool", expected: "true" }).replay.params[0].data === a2.replay.params[0].data; });
+  const net = async (name, rec, expected, opts, causeRe) => {
+    let r; try { r = await replayOne(rec, opts); } catch (e) { add(name, expected, "error", "FAIL", e.message); return; }
+    const got = VERDICT[r.verdict][0];
+    if (got === expected && causeRe && !r.nodes.every(d => causeRe.test(d.unusable || ""))) add(name, expected, got, "FAIL", "unreadable, but not for the expected reason: " + r.nodes.map(d => d.unusable).join("; ").slice(0, 120));
+    else if (got === expected) add(name, expected, got, "PASS"); else if (got === "UNREAD") add(name, expected, got, "NOT DECIDED", r.cause); else add(name, expected, got, "FAIL");
+  };
+  const own = ownRpc() || undefined;
+  await net("M1 (mainnet, true)", BUILTIN.first, "OK", { ownRpc: own });
+  for (const r of BUILTIN.testnets) await net(r.id + " (testnet, true)", r, "OK", { ownRpc: own });
+  for (const r of BUILTIN.planted) await net(r.id, r, "DIFFERENCE", { ownRpc: own });
+  await net("A1 sent to a node of another network", BUILTIN.testnets[0], "UNREAD", { forceNodes: ["https://sepolia.base.org"] }, /^wrong network/);
+  await net("A1 sent to a node that does not answer", BUILTIN.testnets[0], "UNREAD", { forceNodes: ["https://localhost:9"] }, /^no answer in the browser/);
+  sum.textContent = pass + " passed, " + fail + " failed, " + und + " not decided. These are states of the test, not verdicts on a claim; a not decided test means a node was unreachable or had pruned the block: it proves nothing either way.";
+  sum.className = fail ? "fail" : "";
+  btn.disabled = false;
+}
+
+/* ---- start ---- */
+function start() {
+  const first = $("first-claim"), tn = $("testnet-claims"), pl = $("planted-claims");
+  renderCard(BUILTIN.first, first); for (const r of BUILTIN.testnets) renderCard(r, tn); for (const r of BUILTIN.planted) renderCard(r, pl);
+  for (const [id, c] of Object.entries(CHAINS)) $("f-chain").append(el("option", { value: id, text: c.name + " (" + id + ")" }));
+  $("f-ret").addEventListener("change", syncForm); syncForm();
+  $("f-build").addEventListener("click", onBuild); $("f-example").addEventListener("click", useHasRoleExample);
+  $("open-go").addEventListener("click", onOpen); $("test-run").addEventListener("click", runTests);
+  window.addEventListener("hashchange", loadFromHash); loadFromHash();
+  $("label-published").textContent = LABELS.published; $("label-notpublished").textContent = LABELS.notpublished;
+}
+document.addEventListener("DOMContentLoaded", start);
+
+</script>
+</body>
+</html>

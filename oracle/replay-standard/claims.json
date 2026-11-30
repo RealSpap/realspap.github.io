@@ -1,0 +1,277 @@
+{
+ "standard": "replay-standard/0.1",
+ "records": [
+  {
+   "id": "M1",
+   "claim": "On Ethereum mainnet, the contract 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2 (wrapped ether, WETH9) reports 18 decimals at block 20000000.",
+   "network": {
+    "name": "Ethereum mainnet",
+    "chainId": 1
+   },
+   "point": {
+    "kind": "block",
+    "number": 20000000,
+    "read_at_utc": "2026-11-27T12:57Z"
+   },
+   "replay": {
+    "method": "eth_call",
+    "params": [
+     {
+      "to": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+      "data": "0x313ce567"
+     },
+     "BLOCK"
+    ],
+    "select": [],
+    "at": "point",
+    "nodes": [
+     "https://eth.drpc.org",
+     "https://rpc.mevblocker.io",
+     "https://1rpc.io/eth",
+     "https://ethereum-rpc.publicnode.com"
+    ]
+   },
+   "expires": {
+    "valid_until": "2027-11-25T00:00Z"
+   },
+   "state": {
+    "read": true
+   },
+   "expected": {
+    "value": "0x0000000000000000000000000000000000000000000000000000000000000012"
+   },
+   "raw": {
+    "responses": {
+     "https://eth.drpc.org": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000012\"}",
+     "https://rpc.mevblocker.io": "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000012\"}"
+    },
+    "sha256": "93445d28e4b5901108c77f0a9c219a7e1e75f160ae53d3cb454f2cdf1b729c60"
+   }
+  },
+  {
+   "id": "A1",
+   "claim": "On Ethereum Sepolia, the staleness window of the oracle is 777600 seconds (9 days).",
+   "network": {
+    "name": "Ethereum Sepolia",
+    "chainId": 11155111
+   },
+   "point": {
+    "kind": "block",
+    "number": 12134347,
+    "read_at_utc": "2026-11-14T16:42Z"
+   },
+   "replay": {
+    "method": "eth_call",
+    "params": [
+     {
+      "to": "0xB6F8474ccC71AF477c31c2DF663B3942ddfbf906",
+      "data": "0x87cf4696"
+     },
+     "BLOCK"
+    ],
+    "select": [],
+    "at": "point",
+    "nodes": [
+     "https://ethereum-sepolia-rpc.publicnode.com",
+     "https://sepolia.gateway.tenderly.co"
+    ]
+   },
+   "expires": {
+    "valid_until": "2027-11-25T00:00Z"
+   },
+   "state": {
+    "read": true
+   },
+   "expected": {
+    "value": "0x00000000000000000000000000000000000000000000000000000000000bdd80"
+   },
+   "raw": {
+    "responses": {
+     "https://ethereum-sepolia-rpc.publicnode.com": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x00000000000000000000000000000000000000000000000000000000000bdd80\"}",
+     "https://sepolia.gateway.tenderly.co": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x00000000000000000000000000000000000000000000000000000000000bdd80\"}"
+    },
+    "sha256": "7afcce9605681b2c8468af3abdf7230d0fbd75f161325915008e77bd6fde64e7"
+   }
+  },
+  {
+   "id": "A2",
+   "claim": "On Base Sepolia, the address 0x20630C6Ab4BA48a80edA46F77b9b6e987A8f32f5 holds the admin role of the oracle 0x50840a7667baEa9D05ad4ae3dCeb384724b58720.",
+   "network": {
+    "name": "Base Sepolia",
+    "chainId": 84532
+   },
+   "point": {
+    "kind": "block",
+    "number": 58763363,
+    "read_at_utc": "2026-11-14T16:42Z"
+   },
+   "replay": {
+    "method": "eth_call",
+    "params": [
+     {
+      "to": "0x50840a7667baEa9D05ad4ae3dCeb384724b58720",
+      "data": "0x91d14854000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020630c6ab4ba48a80eda46f77b9b6e987a8f32f5"
+     },
+     "BLOCK"
+    ],
+    "select": [],
+    "at": "point",
+    "nodes": [
+     "https://sepolia.base.org",
+     "https://base-sepolia-rpc.publicnode.com"
+    ]
+   },
+   "expires": {
+    "valid_until": "2027-11-25T00:00Z"
+   },
+   "state": {
+    "read": true
+   },
+   "expected": {
+    "value": "0x0000000000000000000000000000000000000000000000000000000000000001"
+   },
+   "raw": {
+    "responses": {
+     "https://sepolia.base.org": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000001\"}",
+     "https://base-sepolia-rpc.publicnode.com": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000001\"}"
+    },
+    "sha256": "b6e6033834eab6efdf480ae79d5e67268f7f5cadd4402b3cc60b52457998ba2f"
+   }
+  },
+  {
+   "id": "A3",
+   "claim": "On HyperEVM testnet, the address 0x646968c33D8F6d5A343B68a6F8b1Ce52F13414ba does not hold the updater role of the oracle 0x50840a7667baEa9D05ad4ae3dCeb384724b58720.",
+   "network": {
+    "name": "HyperEVM testnet",
+    "chainId": 998
+   },
+   "point": {
+    "kind": "block",
+    "number": 69615164,
+    "read_at_utc": "2026-11-14T16:42Z"
+   },
+   "replay": {
+    "method": "eth_call",
+    "params": [
+     {
+      "to": "0x50840a7667baEa9D05ad4ae3dCeb384724b58720",
+      "data": "0x91d1485473e573f9566d61418a34d5de3ff49360f9c51fec37f7486551670290f6285dab000000000000000000000000646968c33d8f6d5a343b68a6f8b1ce52f13414ba"
+     },
+     "BLOCK"
+    ],
+    "select": [],
+    "at": "point",
+    "nodes": [
+     "https://998.rpc.thirdweb.com",
+     "https://rpc.hyperliquid-testnet.xyz/evm"
+    ]
+   },
+   "expires": {
+    "valid_until": "2027-11-25T00:00Z"
+   },
+   "state": {
+    "read": true
+   },
+   "expected": {
+    "value": "0x0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "raw": {
+    "responses": {
+     "https://998.rpc.thirdweb.com": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000000\"}",
+     "https://rpc.hyperliquid-testnet.xyz/evm": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000000\"}"
+    },
+    "sha256": "b1fbaa5c59d54e8b603fe39cd7245a247559af5904174b8f9a89678b35b6a6fa"
+   }
+  },
+  {
+   "id": "A4-planted-false",
+   "claim": "PLANTED FALSE: the staleness window is said to be 777601 seconds.",
+   "network": {
+    "name": "Ethereum Sepolia",
+    "chainId": 11155111
+   },
+   "point": {
+    "kind": "block",
+    "number": 12134347,
+    "read_at_utc": "2026-11-14T16:42Z"
+   },
+   "replay": {
+    "method": "eth_call",
+    "params": [
+     {
+      "to": "0xB6F8474ccC71AF477c31c2DF663B3942ddfbf906",
+      "data": "0x87cf4696"
+     },
+     "BLOCK"
+    ],
+    "select": [],
+    "at": "point",
+    "nodes": [
+     "https://ethereum-sepolia-rpc.publicnode.com",
+     "https://sepolia.gateway.tenderly.co"
+    ]
+   },
+   "expires": {
+    "valid_until": "2027-11-25T00:00Z"
+   },
+   "state": {
+    "read": true
+   },
+   "expected": {
+    "value": "0x00000000000000000000000000000000000000000000000000000000000bdd81"
+   },
+   "raw": {
+    "responses": {
+     "https://ethereum-sepolia-rpc.publicnode.com": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x00000000000000000000000000000000000000000000000000000000000bdd80\"}",
+     "https://sepolia.gateway.tenderly.co": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x00000000000000000000000000000000000000000000000000000000000bdd80\"}"
+    },
+    "sha256": "7afcce9605681b2c8468af3abdf7230d0fbd75f161325915008e77bd6fde64e7"
+   }
+  },
+  {
+   "id": "A5-planted-false",
+   "claim": "PLANTED FALSE: the claim says the address 0x20630C6Ab4BA48a80edA46F77b9b6e987A8f32f5 does NOT hold the admin role of the oracle 0x50840a7667baEa9D05ad4ae3dCeb384724b58720 (the nodes answered the opposite).",
+   "network": {
+    "name": "Base Sepolia",
+    "chainId": 84532
+   },
+   "point": {
+    "kind": "block",
+    "number": 58763363,
+    "read_at_utc": "2026-11-14T16:42Z"
+   },
+   "replay": {
+    "method": "eth_call",
+    "params": [
+     {
+      "to": "0x50840a7667baEa9D05ad4ae3dCeb384724b58720",
+      "data": "0x91d14854000000000000000000000000000000000000000000000000000000000000000000000000000000000000000020630c6ab4ba48a80eda46f77b9b6e987a8f32f5"
+     },
+     "BLOCK"
+    ],
+    "select": [],
+    "at": "point",
+    "nodes": [
+     "https://sepolia.base.org",
+     "https://base-sepolia-rpc.publicnode.com"
+    ]
+   },
+   "expires": {
+    "valid_until": "2027-11-25T00:00Z"
+   },
+   "state": {
+    "read": true
+   },
+   "expected": {
+    "value": "0x0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "raw": {
+    "responses": {
+     "https://sepolia.base.org": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000001\"}",
+     "https://base-sepolia-rpc.publicnode.com": "{\"id\": 1, \"jsonrpc\": \"2.0\", \"result\": \"0x0000000000000000000000000000000000000000000000000000000000000001\"}"
+    },
+    "sha256": "b6e6033834eab6efdf480ae79d5e67268f7f5cadd4402b3cc60b52457998ba2f"
+   }
+  }
+ ]
+}

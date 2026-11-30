@@ -1,0 +1,13 @@
+# md5 complets des fichiers du Replay Standard v0.1, relus sur les fichiers le 2026-11-14T21:58Z UTC (après la relecture Q339 et ses corrections) ; dossier replay-standard/ ; ce fichier ne porte pas son propre md5
+8a486b9c8f251ac2774397967ef91678  REPLAY-STANDARD-v0.1.md
+aa6159f07ec19681b45c31954078a21c  replay_verify.py
+663fd5d0c15217436cac8e4bee45a9f0  test_replay_verify.py
+a83dd2b087408710c8fed446f67d36f6  FICHE-POSE-STANDARD-14-11.md
+4edfcb2f02de0e7150a6f362c5904b36  mutants_replay_verify.py
+142c50cad4c7186dcdc89e2b74e1c61d  faire_enregistrements.py
+696946d2847898a3c8e57f4ada505e90  refaire_evenements.py
+42412ee63e1859fcc0b0bd2b0276c40f  exemples-14-11.json
+c47de9a21e9aede768324768b0337863  engagements-nos-oracles-14-11.json
+a801cce6600b48fd177747901052d9cd  verification-14-11-verificateur-aa6159f0.txt
+e37ce288bc58a821f251c47b6dcd932d  mutants-14-11.txt
+5640a8f2f004ac1e04df8378f745f852  porte-standard-14-11.txt
