@@ -5,10 +5,34 @@
   <id>https://realspap.github.io/oracle/feed.xml</id>
   <link rel="self" type="application/atom+xml" href="https://realspap.github.io/oracle/feed.xml" />
   <link rel="alternate" type="text/html" href="https://realspap.github.io/oracle/notes/" />
-  <updated>2026-11-30T17:10:00Z</updated>
+  <updated>2026-12-06T08:20:17Z</updated>
   <author>
     <name>RealSpap</name>
   </author>
+  <entry>
+    <id>https://realspap.github.io/oracle/notes/pumpswap-upgrade-15-nov/</id>
+    <title type="text">PumpSwap upgrade: a 3-of-4 vault, no time lock</title>
+    <link rel="alternate" href="https://realspap.github.io/oracle/notes/pumpswap-upgrade-15-nov/" />
+    <updated>2026-12-05T20:56:00Z</updated>
+    <summary type="text">On 2026-11-15, 17:20:20 UTC, the PumpSwap program on Solana mainnet-beta was upgraded by a Squads vault that needs 3 of 4 signers and has a time lock of 0 seconds. The new code had been on chain in a buffer for about 27 hours.</summary>
+    <category term="Findings" />
+  </entry>
+  <entry>
+    <id>https://github.com/RealSpap/authority-risk-oracle-showcase/blob/main/errata/E-2026-12-04-the-testnet-monitoring-footer.md</id>
+    <title type="text">Errata E-2026-12-04: the footer of sixteen pages called the tracked targets a testnet monitoring</title>
+    <link rel="alternate" href="https://github.com/RealSpap/authority-risk-oracle-showcase/blob/main/errata/E-2026-12-04-the-testnet-monitoring-footer.md" />
+    <updated>2026-12-04T00:00:00Z</updated>
+    <summary type="text">The footer of sixteen pages called 203 tracked targets a testnet monitoring and counted the 9 HyperCore targets as EVM contracts.</summary>
+    <category term="Errata" />
+  </entry>
+  <entry>
+    <id>https://realspap.github.io/oracle/notes/finding-2026-12-02-dao-proposal-took-three-proxyadmins/</id>
+    <title type="text">A passed DAO proposal handed three ProxyAdmins to its submitter (2026-12-02)</title>
+    <link rel="alternate" href="https://realspap.github.io/oracle/notes/finding-2026-12-02-dao-proposal-took-three-proxyadmins/" />
+    <updated>2026-12-02T00:00:00Z</updated>
+    <summary type="text">On Base, a DAO proposal presented as an AI and automation initiative passed 12.8M to 8.2M. Its description never mentions ownership or upgrades. Its three executable calls, public in the submission transaction twelve days before they ran, handed the owner...</summary>
+    <category term="Findings" />
+  </entry>
   <entry>
     <id>https://realspap.github.io/oracle/notes/the-authority-report-1/</id>
     <title type="text">The Authority Report, number 1</title>
@@ -72,14 +96,6 @@
     <link rel="alternate" href="https://realspap.github.io/oracle/notes/same-address-other-keys/" />
     <updated>2026-11-18T15:37:00Z</updated>
     <summary type="text">I read the same address on six networks for the 89 Safe addresses in the Watch registry: 30 are a Safe on two or more of them, and 12 of those have other signers or another threshold on at least one network. One of them reads 6 of 10 on Ethereum mainnet and 2 of 9 on Arbitrum One.</summary>
-    <category term="Findings" />
-  </entry>
-  <entry>
-    <id>https://realspap.github.io/oracle/notes/pumpswap-upgrade-15-nov/</id>
-    <title type="text">PumpSwap upgrade: a 3-of-4 vault, no time lock</title>
-    <link rel="alternate" href="https://realspap.github.io/oracle/notes/pumpswap-upgrade-15-nov/" />
-    <updated>2026-11-16T08:23:00Z</updated>
-    <summary type="text">On 2026-11-15, 17:20:20 UTC, the PumpSwap program on Solana mainnet-beta was upgraded by a Squads vault that needs 3 of 4 signers and has a time lock of 0 seconds. The new code had been on chain in a buffer for about 27 hours.</summary>
     <category term="Findings" />
   </entry>
   <entry>
@@ -670,8 +686,8 @@
     <id>https://realspap.github.io/oracle/notes/finding-2026-09-19-monad-cross-ecosystem-overlap/</id>
     <title type="text">Finding (2026-09-19): two real cross-chain signer/address overlaps, found by wiring Monad into check_cross_ecosystem_overlap.py</title>
     <link rel="alternate" href="https://realspap.github.io/oracle/notes/finding-2026-09-19-monad-cross-ecosystem-overlap/" />
-    <updated>2026-09-19T00:00:00Z</updated>
-    <summary type="text">Depth work, not new-ecosystem work: after Monad shipped, the standing directive shifted from adding more chains to strengthening what's already built (see [[feedbackoracledepthoverbreadth]] in this pass's own memory). The most concrete, well-scoped piece of...</summary>
+    <updated>2026-12-06T08:20:17Z</updated>
+    <summary type="text">Depth work, not new-ecosystem work: after Monad shipped, the standing directive shifted from adding more chains to strengthening what's already built (a standing choice to deepen what is built before adding chains). The most concrete, well-scoped piece of...</summary>
     <category term="Findings" />
   </entry>
   <entry>
@@ -686,8 +702,8 @@
     <id>https://realspap.github.io/oracle/notes/finding-2026-09-19-base-morpho-blue-robinhood-overlap/</id>
     <title type="text">Finding (2026-09-19): Base's Morpho Blue and Robinhood Chain's Morpho Blue share the identical governance committee: found by sweeping already-established ecosystems, no new chain involved</title>
     <link rel="alternate" href="https://realspap.github.io/oracle/notes/finding-2026-09-19-base-morpho-blue-robinhood-overlap/" />
-    <updated>2026-09-19T00:00:00Z</updated>
-    <summary type="text">Direct follow-up to the standing directive to improve depth on ecosystems already in scope (see [[feedbackoracledepthoverbreadth]] and [[feedbackecosystemaddition5pointdiscoverygate]] in this pass's own memory) and to the disclosed "worth a systematic sweep...</summary>
+    <updated>2026-12-06T08:20:17Z</updated>
+    <summary type="text">Direct follow-up to the standing directive to improve depth on ecosystems already in scope (a standing choice to deepen what is built before adding chains, and a discovery check before any new ecosystem) and to the disclosed "worth a systematic sweep...</summary>
     <category term="Findings" />
   </entry>
   <entry>
