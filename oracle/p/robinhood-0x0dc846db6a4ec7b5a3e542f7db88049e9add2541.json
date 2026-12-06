@@ -64,9 +64,9 @@
  "category": null,
  "at_risk_usd": null,
  "narrative": {
-  "summary": "Not Robinhood Chain\u2019s own canonical bridge. The router\u2019s owner() is the same 2-of-3 Safe that both holds the bridged funds and can upgrade the router depositing into it - no separation between custody and upgrade.",
-  "tag": "same Safe also exists on Ethereum + Base",
-  "detail": "The identical 2-of-3 Safe, same owners, exists at the same address on Ethereum and Base - two keys control this specific bridge\u2019s custody across three chains at once. Source: STRATO\u2019s (BlockApps Mercata) own Cirrus API."
+  "summary": "Not Robinhood Chain\u2019s own canonical bridge. The router\u2019s owner() is a 3-of-7 Safe (read at 08:13Z on 6 December 2026) that both holds the bridged funds and can upgrade the router depositing into it - no separation between custody and upgrade. Corrected on 6 December 2026, was: a 2-of-3 Safe.",
+  "tag": "same Safe address on Ethereum + Base",
+  "detail": "A Safe at the same address also exists on Ethereum (chain ID 1) and Base (chain ID 8453), and it reads 3 of 7 there too (read at 08:13Z on 6 December 2026, one node on Ethereum and two on Base). Corrected on 6 December 2026, was: \u201cThe identical 2-of-3 Safe, same owners, exists at the same address on Ethereum and Base - two keys control this specific bridge\u2019s custody across three chains at once.\u201d"
  },
  "score_account": null,
  "paused": null,
