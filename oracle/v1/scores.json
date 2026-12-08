@@ -1831,7 +1831,7 @@
    "name": "STRATO Bridge depositRouter (Robinhood side)",
    "composite": 29,
    "band": "weak",
-   "keys_to_move": 2,
+   "keys_to_move": 3,
    "react_hours": 0,
    "stale": false,
    "json": "https://realspap.github.io/oracle/v1/p/robinhood-0x0dc846db6a4ec7b5a3e542f7db88049e9add2541.json",
